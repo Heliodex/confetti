@@ -86,12 +86,12 @@ func isSurrogate(r rune) bool {
 
 // characters not in any Unicode category
 func isUnassigned(r rune) bool {
-	return r >= 0x40000 && r <= 0xeffff
+	return r >= 0x4_0000 && r <= 0xe_ffff
 }
 
 // surrogate, private use, unassigned
 func isForbidden(r rune) bool {
-	return isControl(r) || isSurrogate(r) || r > 0x10ffff || isUnassigned(r)
+	return isControl(r) || isSurrogate(r) || r > 0x10_ffff || isUnassigned(r)
 }
 
 // all unicode chars with whitespace property
@@ -113,7 +113,7 @@ func (s *stream) current() (c rune, err error) {
 		return 0, errors.New("EOF")
 	} else if c = s.src[s.pos]; isForbidden(c) {
 		// get illegal character as U+XXXX
-		if c < 0x10000 {
+		if c < 0x1_0000 {
 			return 0, fmt.Errorf("%w U+%04X", errForbidden, c)
 		}
 
@@ -300,11 +300,11 @@ func lex(src string, exts Extensions) (ts []token, err error) {
 	}
 
 	// remove ^Z
-	if strings.HasSuffix(src, "\u001a") {
+	if strings.HasSuffix(src, "\x1a") {
 		defer func() {
 			ts = append(ts, token{
 				Type: tokUnicode,
-				Content: "\u001a",
+				Content: "\x1a",
 			})
 		}()
 
@@ -450,7 +450,6 @@ func lex(src string, exts Extensions) (ts []token, err error) {
 			s.increment(getPunctuator(&s, exts[ExtPunctuatorArguments]))
 
 			content := string(s.src[op:s.pos])
-
 			// fmt.Println("punctuator", []rune(content))
 			ts = append(ts, token{
 				Type: tok0qArgument,

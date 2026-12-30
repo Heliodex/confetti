@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	confetti "github.com/Heliodex/confetti"
+	"github.com/Heliodex/confetti"
 )
 
 type LibraryTest struct {
